@@ -1,0 +1,25 @@
+{
+  "name": "smartshare",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "SmartShare — secure virtual data room prototype. Internal replacement candidate for the outsourced SmartRoom system.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0",
+    "chart.js": "^4.5.1",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-chartjs-2": "^5.3.1",
+    "react-dom": "^19.2.4",
+    "react-router-dom": "^7.13.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0"
+  }
+}
