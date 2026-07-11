@@ -8,7 +8,7 @@ import { encryptString, decryptString } from './crypto'
 
 const DB_KEY = 'smartshare_db'
 const SESSION_KEY = 'smartshare_session'
-const DB_VERSION = 2 // bump to force a reseed when the demo schema changes
+const DB_VERSION = 3 // bump to force a reseed when the demo schema changes
 
 let dbCache = null
 

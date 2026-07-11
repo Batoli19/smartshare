@@ -1,107 +1,88 @@
 # SmartShare — Functional Specification
 
-**Version:** 0.1 (prototype) · **Date:** 4 July 2026 · **Status:** Working prototype
+**Version:** 2.0 · **Date:** 11 July 2026 · **Status:** Pitch-ready working product
 
 ## 1. Purpose
 
-The company currently licenses an outsourced virtual data room (SmartRoom) for secure
-document sharing. SmartShare is an internally-built prototype demonstrating that the core
-functionality in day-to-day use can be delivered in-house, eliminating recurring licence
-costs and keeping sensitive data under company control.
+The company currently licenses an outsourced virtual data room (SmartRoom) for secure document
+sharing. SmartShare demonstrates that this capability can be delivered in-house — eliminating
+recurring licence costs and keeping sensitive data under company control.
 
-This document describes exactly what the prototype does today, and what is planned next.
+Version 2 covers the full requirement set: user management, virtual data rooms, document
+management, security, collaboration, reporting, integrations, mobile access and administration.
 
 ## 2. Feature map vs. the incumbent
 
-| SmartRoom capability | SmartShare status |
+| SmartRoom capability | SmartShare v2 status |
 |---|---|
-| Secure workspaces (data rooms) | ✅ Implemented |
-| Folder/file management, upload/download | ✅ Implemented |
-| Per-user, per-room permissions (view/print/save) | ✅ Implemented (view / download / upload) |
-| Watermarked secure viewing | ✅ Implemented |
-| Full activity audit trail | ✅ Implemented |
-| Usage analytics / reporting | ✅ Implemented (dashboard) |
-| SmartLock (remote revocation) | 🔶 Partial — removing a member or revoking view rights immediately blocks access; downloaded copies are out of scope |
-| External share links (expiring, password) | 🕐 Planned — phase 2 |
-| Email-in (SmartMail) | 🕐 Planned — phase 2 |
-| Desktop sync (SmartDrive) | ❌ Out of scope for prototype |
-| Q&A workflows | ❌ Out of scope for prototype |
+| Secure workspaces (data rooms) | ✅ Implemented, with archiving and access expiry |
+| Folder/file management, upload/download | ✅ Implemented (drag-and-drop, rename, per-room + global search) |
+| Per-user, per-room permissions | ✅ Implemented (view / download / upload, plus room-level download master switch) |
+| Watermarked secure viewing | ✅ Implemented (identity + timestamp tiling, right-click blocked) |
+| Encryption at rest | ✅ Implemented (AES-256-GCM client-side in demo; storage-level in Supabase mode) |
+| Full activity audit trail | ✅ Implemented (filterable, searchable, CSV export) |
+| Usage analytics / reporting | ✅ Implemented (KPIs, 14-day activity, activity mix, per-room breakdown) |
+| Remote revocation | ✅ Removing a member, suspending an account or revoking a share link blocks access immediately |
+| External share links (expiring, revocable) | ✅ Implemented (email gate, expiry, view-only or download, revocation, view tracking) |
+| Q&A workflows | ✅ Implemented (open/answered lifecycle, threaded answers) |
+| Document comments | ✅ Implemented (per-document threads) |
+| E-signature | ✅ DocuSign envelope flow (simulated connection, production-shaped) |
+| Office 365 | ✅ Connection flow (simulated), open-in-Office positioning |
+| Email notifications | ✅ Preference model (upload alerts, Q&A alerts, digest) |
+| Self-registration + admin approval | ✅ Implemented |
+| Mobile access | ✅ Fully responsive web app |
+| Desktop sync (SmartDrive) | ❌ Out of scope |
 
-## 3. Roles
+## 3. Roles and access model
 
 | Role | Rights |
 |---|---|
-| **Admin** | Everything: create rooms, manage users and roles, set permissions, see all rooms, analytics, full audit trail |
-| **Contributor** | Member of assigned rooms; may upload/download where granted |
-| **Viewer** | Member of assigned rooms; typically view-only (watermarked viewer, no download) |
+| **Administrator** | Everything: rooms, people, security policy, reports, audit, integrations, administration |
+| **Contributor** | Member of assigned rooms; may upload/download where granted; can answer Q&A |
+| **Viewer** | Member of assigned rooms; typically watermarked view-only |
 
-Room-level permissions override nothing — they are the *only* source of access inside a
-room. A user who is not a member of a room cannot see that it exists (admins excepted).
+Account lifecycle: `pending` (self-registered, awaiting approval) → `active` → `suspended`
+(reversible). Suspension cuts all access immediately.
 
-## 4. Functional requirements (implemented)
+Room access is by explicit membership only — non-members cannot see a room exists (admins
+excepted). Within a room, each member carries independent **view / download / upload** flags.
+Room-level security overlays personal rights: watermark toggle, download master switch, and an
+optional access-expiry date.
 
-### 4.1 Authentication
-- FR-1: Users sign in with email + password.
-- FR-2: Sessions persist across browser restarts until sign-out.
-- FR-3: Every sign-in and sign-out is written to the audit log.
-- FR-4: Unauthenticated users are redirected to the login page; admin pages redirect non-admins.
+## 4. Security controls
 
-### 4.2 Data rooms
-- FR-5: Admins create data rooms with a name, description and accent colour.
-- FR-6: Users see only rooms they are members of; admins see all rooms.
-- FR-7: Room cards show live file and member counts.
+1. **Encryption at rest** — documents encrypted with AES-256-GCM before persistence (demo mode
+   uses WebCrypto in the browser; Supabase mode inherits storage-level encryption + signed URLs).
+2. **Identity watermarking** — viewer's name, email and timestamp tiled across every page.
+3. **Download restriction** — per person and per room; view-only users read in the secure viewer.
+4. **Share-link controls** — email identification gate, expiry, view-only default, one-click
+   revocation, per-link view counts, full audit logging.
+5. **Audit trail** — every sign-in, registration, view, download, upload, rename, delete,
+   permission change, share event, Q&A event and admin change is recorded and exportable.
+6. **Session policy** — configurable session timeout and minimum password length.
 
-### 4.3 Files & folders
-- FR-8: Nested folder hierarchy per room, with breadcrumb navigation.
-- FR-9: Members with upload rights can upload files and create folders.
-- FR-10: Deleting a folder cascades to its contents. Only admins or the uploader may delete.
-- FR-11: File rows show size, uploader, age and view count.
-- FR-12: Demo mode caps uploads at 2 MB (localStorage limit); Supabase mode uses real object storage.
+## 5. Modules
 
-### 4.4 Permissions
-- FR-13: Per member, per room, three independent toggles: **view**, **download**, **upload**.
-- FR-14: Admins add/remove room members; new members start view-only.
-- FR-15: Every permission change is audited with who/what/when.
-- FR-16: Revoking view instantly blocks the room and its documents for that user.
+- **Dashboard** — greeting, pending-approval callout, workspace KPIs, room quick access, live activity.
+- **Data rooms** — create (colour-coded), archive/restore, expiry; per-room tabs: Documents,
+  Q&A, People, Activity (admin), Security (admin).
+- **Secure viewer** — watermarked PDF/image/text rendering, comments, signature dispatch, gated download.
+- **External share** — `/share/:token` public route with email gate and watermarked viewing.
+- **People** — approvals, invitations, platform roles, suspension.
+- **Reports** — KPI strip, activity chart, activity mix, per-room table, top documents, CSV export.
+- **Audit** — full trail with action/room/text filters and CSV export.
+- **Integrations** — Email, Microsoft 365, DocuSign; connection state persisted; DocuSign
+  envelopes tracked (sent → signed).
+- **Administration** — workspace name, security policy, system health, demo reset.
+- **Global search** — Ctrl+K palette across rooms, documents, folders and people, scoped to the
+  caller's access.
 
-### 4.5 Secure viewer
-- FR-17: Documents open inside the app — PDFs, images and text render in-browser.
-- FR-18: A tiled watermark shows the viewer's name, email, and timestamp across the document.
-- FR-19: The Download button appears only when the member has download rights; view-only users see a "view-only" badge.
-- FR-20: Right-click is disabled in the viewer; PDF toolbar is suppressed.
-- FR-21: Every open is recorded (`file.view`) and increments the document's view counter.
+## 6. Modes of operation
 
-### 4.6 Audit trail
-- FR-22: All security-relevant events are recorded: `auth.login/logout`, `file.view/upload/download/delete`, `folder.create/delete`, `permission.change`, `room.create`, `user.invite`, `user.role`.
-- FR-23: Admins have a global audit page with full-text search and category filters.
-- FR-24: Each room has an Activity tab scoped to that room.
+| Mode | Backend | Use |
+|---|---|---|
+| **Demo** | Seeded, AES-encrypted localStorage | Pitching anywhere with zero infrastructure |
+| **Production** | Supabase (Auth + Postgres RLS + Storage) | Real deployment; same UI, same adapter interface |
 
-### 4.7 Users & roles (admin)
-- FR-25: Admins invite users with a name, email and role.
-- FR-26: Admins change user roles inline; the change is audited.
-
-### 4.8 Analytics (admin)
-- FR-27: KPIs: total documents, views, downloads, storage used, rooms, users.
-- FR-28: 14-day activity line chart and activity-mix doughnut chart.
-- FR-29: Most-viewed documents leaderboard.
-
-## 5. Non-functional requirements
-
-- NFR-1: **Zero-infrastructure demo** — with no environment variables the app runs a fully
-  seeded in-browser demo; the pitch requires nothing but `npm run dev`.
-- NFR-2: **Backend switch** — setting two env vars flips the identical UI onto Supabase
-  (Postgres + row-level security + private object storage) with no code changes.
-- NFR-3: Server-side enforcement in production mode: RLS policies mirror every client-side
-  permission check (see schema.sql), so the API cannot be bypassed from devtools.
-- NFR-4: Files in production are stored in a private bucket; the viewer uses short-lived
-  (5-minute) signed URLs.
-- NFR-5: Responsive UI down to 375 px wide; the design system is documented and reusable.
-
-## 6. Phase 2 candidates (post-pitch)
-
-1. **External share links** — expiring, optional password, view-only, watermarked with the recipient's email.
-2. **Q&A module** — per-room question threads with permission-aware visibility (M&A workflow).
-3. **Bulk upload & drag-drop folders**, ZIP export for permitted users.
-4. **Email notifications** — new document, permission granted, weekly digest.
-5. **PDF rendering via pdf.js** — removes reliance on the browser's native viewer, enables true print-blocking and per-page watermark burn-in.
-6. **SSO** — Microsoft Entra ID via Supabase Auth for company accounts.
+The switch is automatic: presence of `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` selects the
+Supabase adapter. See `supabase/schema.sql` for the schema, RLS policies, triggers and counters.

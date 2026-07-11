@@ -193,7 +193,12 @@ export function buildSeed() {
   log(1, 15, 'u6', 'auth.register', null, 'Requested access (pending approval)')
   log(0, 8, 'u1', 'auth.login', null, 'Signed in')
 
-  audit.sort((a, b) => new Date(b.ts) - new Date(a.ts))
+  // Day-0 entries can land later than "now" depending on when the demo is
+  // seeded — drop anything from the future so timelines always read sane.
+  const cutoff = Date.now()
+  const pastAudit = audit
+    .filter((a) => new Date(a.ts).getTime() <= cutoff)
+    .sort((a, b) => new Date(b.ts) - new Date(a.ts))
 
-  return { users, rooms, members, items, comments, questions, answers, shares, integrations, envelopes, settings, audit }
+  return { users, rooms, members, items, comments, questions, answers, shares, integrations, envelopes, settings, audit: pastAudit }
 }
