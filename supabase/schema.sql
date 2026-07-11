@@ -163,19 +163,24 @@ create or replace function increment_share_views (share_id uuid) returns void as
 $$ language sql security definer;
 
 -- ---- new-user trigger: create a profile on sign-up ------------------------------
--- Status honours org_settings.require_approval.
+-- Status honours org_settings.require_approval. The very first user to
+-- register becomes an active administrator (bootstrap), since a fresh
+-- database has no admin to approve anyone.
 create or replace function handle_new_user () returns trigger as $$
 declare
   needs_approval boolean;
+  is_first boolean;
 begin
   select require_approval into needs_approval from org_settings where id = 1;
-  insert into profiles (id, name, email, title, status)
+  select count(*) = 0 into is_first from profiles;
+  insert into profiles (id, name, email, title, role, status)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1)),
     new.email,
     coalesce(new.raw_user_meta_data ->> 'title', ''),
-    case when needs_approval then 'pending' else 'active' end
+    case when is_first then 'admin' else 'viewer' end,
+    case when is_first or not needs_approval then 'active' else 'pending' end
   );
   return new;
 end;
