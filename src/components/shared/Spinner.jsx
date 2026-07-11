@@ -1,25 +1,25 @@
-const sizes = { sm: 16, md: 32, lg: 48 }
-
-export default function Spinner({ size = 'md', style }) {
-  const s = sizes[size] || size
+export default function Spinner({ size = 18, light = false }) {
   return (
-    <div
+    <span
+      aria-label="Loading"
       style={{
-        width: s, height: s,
-        border: '3px solid #e2e8f0',
-        borderTopColor: '#1A3A6B',
+        width: size,
+        height: size,
+        flexShrink: 0,
+        display: 'inline-block',
         borderRadius: '50%',
-        animation: 'spin 0.8s linear infinite',
-        ...style,
+        border: `2px solid ${light ? 'rgba(255,255,255,0.35)' : 'rgba(14,21,38,0.15)'}`,
+        borderTopColor: light ? 'white' : 'var(--accent-600)',
+        animation: 'spin 0.7s linear infinite',
       }}
     />
   )
 }
 
-export function CenteredSpinner() {
+export function CenteredSpinner({ minHeight = '50vh' }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', padding: 64 }}>
-      <Spinner size="lg" />
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight }}>
+      <Spinner size={26} />
     </div>
   )
 }

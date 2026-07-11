@@ -1,31 +1,17 @@
 const colors = {
-  green: { background: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0' },
-  amber: { background: '#fefce8', color: '#854d0e', border: '1px solid #fef08a' },
-  blue: { background: '#eff6ff', color: '#1e40af', border: '1px solid #bfdbfe' },
-  red: { background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca' },
-  gray: { background: '#f9fafb', color: '#374151', border: '1px solid #e5e7eb' },
+  blue: 'chip-blue',
+  green: 'chip-green',
+  amber: 'chip-amber',
+  red: 'chip-red',
+  violet: 'chip-violet',
+  slate: 'chip-slate',
+  glass: 'chip-glass',
 }
 
-const statusColor = {
-  admin: 'blue', contributor: 'green', viewer: 'gray',
-  active: 'green', pending: 'amber', revoked: 'red',
-}
-
-export default function Badge({ children, color, status, style }) {
-  const c = colors[color || statusColor[status] || 'gray']
+export default function Badge({ children, color = 'slate', dot, className = '', style }) {
   return (
-    <span
-      style={{
-        ...c,
-        borderRadius: 20,
-        padding: '2px 10px',
-        fontSize: 12,
-        fontWeight: 500,
-        display: 'inline-block',
-        textTransform: 'capitalize',
-        ...style,
-      }}
-    >
+    <span className={['chip', colors[color] || colors.slate, className].filter(Boolean).join(' ')} style={style}>
+      {dot && <span className="dot" style={{ background: 'currentColor' }} />}
       {children}
     </span>
   )

@@ -22,6 +22,18 @@ export function AuthProvider({ children }) {
     return u
   }, [])
 
+  const register = useCallback(async ({ name, email, password, title }) => {
+    const { user: u, pending } = await dataService.register({ name, email, password, title })
+    dataService.logAudit({
+      userId: u.id,
+      userName: u.name,
+      action: 'auth.register',
+      detail: pending ? 'Requested access (pending approval)' : 'Created an account',
+    })
+    if (!pending) setUser(u)
+    return { user: u, pending }
+  }, [])
+
   const logout = useCallback(async () => {
     if (user) {
       await dataService.logAudit({ userId: user.id, userName: user.name, action: 'auth.logout', detail: 'Signed out' })
@@ -33,7 +45,7 @@ export function AuthProvider({ children }) {
   const isAdmin = user?.role === 'admin'
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, isAdmin, isDemoMode }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, isDemoMode }}>
       {children}
     </AuthContext.Provider>
   )

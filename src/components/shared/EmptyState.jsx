@@ -1,21 +1,38 @@
-import { Inbox } from 'lucide-react'
-
-export default function EmptyState({ icon: Icon = Inbox, title, description, action }) {
+export default function EmptyState({ icon: Icon, title, description, action, compact }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '64px 24px', textAlign: 'center' }}>
-      <div
-        style={{
-          background: '#f1f5f9', borderRadius: 16, width: 64, height: 64,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-        }}
-      >
-        <Icon size={28} color="#94a3b8" />
-      </div>
-      <div style={{ fontWeight: 600, color: '#374151', marginBottom: 6 }}>{title}</div>
-      {description && (
-        <div style={{ fontSize: 14, color: '#9ca3af', maxWidth: 280, lineHeight: 1.6 }}>{description}</div>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        textAlign: 'center',
+        gap: 6,
+        padding: compact ? '30px 20px' : '58px 24px',
+      }}
+    >
+      {Icon && (
+        <div
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 18,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 8,
+            background: 'rgba(255,255,255,0.7)',
+            boxShadow: '0 0 0 1px rgba(14,21,38,0.06), 0 10px 24px -12px rgba(14,21,38,0.2)',
+            color: 'var(--ink-400)',
+          }}
+        >
+          <Icon size={22} strokeWidth={1.6} />
+        </div>
       )}
-      {action && <div style={{ marginTop: 16 }}>{action}</div>}
+      <div style={{ fontWeight: 650, fontSize: 15.5, color: 'var(--ink-900)' }}>{title}</div>
+      {description && (
+        <p style={{ color: 'var(--ink-500)', fontSize: 13.5, lineHeight: 1.65, maxWidth: 380 }}>{description}</p>
+      )}
+      {action && <div style={{ marginTop: 14 }}>{action}</div>}
     </div>
   )
 }

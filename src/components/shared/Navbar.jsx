@@ -1,31 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X, ShieldCheck, LogOut } from 'lucide-react'
+import { Menu as MenuIcon, X, Search, LogOut, Settings2, Blocks, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { initials } from '../../utils/format'
+import Avatar from './Avatar'
 
 const links = [
   { to: '/', label: 'Dashboard' },
   { to: '/rooms', label: 'Data Rooms' },
-  { to: '/analytics', label: 'Analytics', adminOnly: true },
-  { to: '/users', label: 'Users', adminOnly: true },
-  { to: '/audit', label: 'Audit Trail', adminOnly: true },
+  { to: '/reports', label: 'Reports', adminOnly: true },
+  { to: '/users', label: 'People', adminOnly: true },
+  { to: '/audit', label: 'Audit', adminOnly: true },
 ]
 
-export default function Navbar() {
+export default function Navbar({ onSearch }) {
   const { user, isAdmin, logout, isDemoMode } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024)
   const profileRef = useRef(null)
 
   useEffect(() => {
-    const onScroll = () => setScrollProgress(Math.min(window.scrollY / 180, 1))
+    const onScroll = () => setScrolled(window.scrollY > 24)
     const onResize = () => setIsMobile(window.innerWidth <= 1024)
-    window.addEventListener('scroll', onScroll)
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
     return () => {
       window.removeEventListener('scroll', onScroll)
@@ -46,9 +46,6 @@ export default function Navbar() {
     setProfileOpen(false)
   }, [location.pathname])
 
-  const bgAlpha = 1 - scrollProgress * 0.78
-  const borderAlpha = 0.07 - scrollProgress * 0.03
-  const shadowAlpha = 0.09 - scrollProgress * 0.04
   const visible = links.filter((l) => !l.adminOnly || isAdmin)
 
   const handleLogout = async () => {
@@ -56,45 +53,65 @@ export default function Navbar() {
     navigate('/login')
   }
 
+  const menuItem = (label, Icon, onClick, danger) => (
+    <button
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+        background: 'none', border: 'none', cursor: 'pointer',
+        padding: '10px 14px', fontSize: 13, fontWeight: 550,
+        color: danger ? 'var(--bad-600)' : 'var(--ink-700)',
+        borderRadius: 12, transition: 'background 0.14s ease', textAlign: 'left',
+      }}
+      onMouseEnter={(e) => (e.currentTarget.style.background = danger ? 'var(--bad-100)' : 'rgba(14,21,38,0.05)')}
+      onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+    >
+      <Icon size={15} strokeWidth={1.8} /> {label}
+    </button>
+  )
+
   return (
     <nav
       style={{
         position: 'fixed',
-        top: scrollProgress > 0.3 ? 14 : 22,
+        top: scrolled ? 12 : 20,
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 900,
         width: isMobile ? 'calc(100% - 24px)' : 'auto',
         maxWidth: 'calc(100% - 24px)',
-        background: `rgba(255,255,255,${bgAlpha})`,
-        backdropFilter: 'blur(18px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(18px) saturate(180%)',
-        border: `1px solid rgba(2,6,23,${borderAlpha})`,
-        borderRadius: isMobile ? 28 : 999,
-        boxShadow: `0 12px 40px rgba(2,6,23,${shadowAlpha})`,
-        padding: isMobile ? '10px 16px' : '8px 12px',
-        transition: 'top 0.3s ease, background 0.3s ease, box-shadow 0.3s ease',
-        fontFamily: "'DM Sans', sans-serif",
+        background: scrolled ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.7)',
+        backdropFilter: 'blur(24px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+        border: '1px solid rgba(255,255,255,0.8)',
+        boxShadow: '0 0 0 1px rgba(14,21,38,0.05), 0 16px 44px -18px rgba(14,21,38,0.22)',
+        borderRadius: isMobile ? 26 : 999,
+        padding: isMobile ? '9px 14px' : '7px 10px',
+        transition: 'top 0.3s ease, background 0.3s ease',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 6 }}>
-        <Link
-          to="/"
-          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 12px 4px 6px', fontWeight: 700 }}
-        >
-          <div
+      <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 10 : 4 }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '4px 12px 4px 8px' }}>
+          <span
             style={{
-              width: 30, height: 30, borderRadius: 9, background: '#1A3A6B',
+              width: 28, height: 28, borderRadius: 9, flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'linear-gradient(135deg, var(--accent-500), var(--accent-700))',
+              boxShadow: '0 6px 14px -6px rgba(44,83,212,0.6), inset 0 1px 0 rgba(255,255,255,0.3)',
             }}
           >
-            <ShieldCheck size={17} color="white" />
-          </div>
-          <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 15, color: '#0b1f3a', letterSpacing: '-0.02em' }}>
+            <ShieldCheck size={15} color="white" strokeWidth={2} />
+          </span>
+          <span
+            style={{
+              fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 16.5,
+              letterSpacing: '-0.01em', color: 'var(--ink-900)',
+            }}
+          >
             SmartShare
           </span>
           {isDemoMode && (
-            <span style={{ fontSize: 10, fontWeight: 600, background: '#fefce8', color: '#854d0e', border: '1px solid #fef08a', borderRadius: 999, padding: '2px 8px' }}>
+            <span className="chip chip-amber" style={{ fontSize: 10, padding: '2px 8px' }}>
               DEMO
             </span>
           )}
@@ -109,13 +126,13 @@ export default function Navbar() {
                   key={l.to}
                   to={l.to}
                   style={{
-                    fontSize: 13, fontWeight: 500, letterSpacing: '0.01em',
-                    color: active ? '#1A3A6B' : '#334155',
-                    background: active ? '#D6E4F7' : 'transparent',
-                    borderRadius: 999, padding: '8px 14px',
-                    transition: 'all 0.18s ease',
+                    fontSize: 13, fontWeight: 570, letterSpacing: '0.005em',
+                    color: active ? 'var(--accent-700)' : 'var(--ink-700)',
+                    background: active ? 'var(--accent-100)' : 'transparent',
+                    borderRadius: 999, padding: '8px 15px',
+                    transition: 'all 0.16s ease',
                   }}
-                  onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = '#f1f5f9' }}
+                  onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'rgba(14,21,38,0.05)' }}
                   onMouseLeave={(e) => { if (!active) e.currentTarget.style.background = 'transparent' }}
                 >
                   {l.label}
@@ -125,74 +142,79 @@ export default function Navbar() {
           </div>
         )}
 
-        <div style={{ flex: 1 }} />
+        <div style={{ flex: 1, minWidth: isMobile ? 0 : 14 }} />
+
+        {user && (
+          <button
+            onClick={onSearch}
+            aria-label="Search"
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer',
+              border: '1px solid rgba(14,21,38,0.08)',
+              background: 'rgba(255,255,255,0.55)',
+              borderRadius: 999, padding: isMobile ? 8 : '7px 13px',
+              color: 'var(--ink-400)', fontSize: 12.5, fontWeight: 500,
+              transition: 'all 0.16s ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.95)')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.55)')}
+          >
+            <Search size={14} strokeWidth={1.9} />
+            {!isMobile && (
+              <>
+                Search everything
+                <span className="kbd">Ctrl K</span>
+              </>
+            )}
+          </button>
+        )}
 
         {user ? (
-          <div ref={profileRef} style={{ position: 'relative' }}>
+          <div ref={profileRef} style={{ position: 'relative', marginLeft: 4 }}>
             <button
               onClick={() => setProfileOpen((o) => !o)}
-              style={{
-                width: 34, height: 34, borderRadius: '50%', border: 'none', cursor: 'pointer',
-                background: '#1A3A6B', color: 'white', fontWeight: 700, fontSize: 12,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}
+              aria-label="Account menu"
+              style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
             >
-              {initials(user.name)}
+              <Avatar name={user.name} size={33} />
             </button>
             {profileOpen && (
               <div
+                className="glass-strong"
                 style={{
-                  position: 'absolute', right: 0, top: 44, background: 'white',
-                  borderRadius: 20, boxShadow: '0 16px 48px rgba(0,0,0,0.12)',
-                  border: '1px solid #e2e8f0', minWidth: 220, padding: 8,
-                  animation: 'mobileNavDropIn 0.2s ease',
+                  position: 'absolute', right: 0, top: 44, minWidth: 240, padding: 8,
+                  borderRadius: 'var(--r-md)', animation: 'dropIn 0.18s ease both',
+                  boxShadow: '0 0 0 1px var(--glass-edge), var(--shadow-lift)',
                 }}
               >
-                <div style={{ padding: '10px 14px', borderBottom: '1px solid #f1f5f9' }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>{user.name}</div>
-                  <div style={{ fontSize: 12, color: '#64748b' }}>{user.email}</div>
-                  <div style={{ fontSize: 11, color: '#94a3b8', textTransform: 'capitalize', marginTop: 2 }}>{user.role}</div>
+                <div style={{ padding: '10px 14px 12px', borderBottom: '1px solid rgba(14,21,38,0.06)', marginBottom: 4 }}>
+                  <div style={{ fontWeight: 650, fontSize: 14 }}>{user.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--ink-500)', marginTop: 1 }}>{user.email}</div>
+                  <span className="chip chip-blue" style={{ marginTop: 8, textTransform: 'capitalize' }}>{user.role}</span>
                 </div>
-                <button
-                  onClick={handleLogout}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    padding: '10px 14px', fontSize: 13, fontWeight: 500, color: '#dc2626',
-                    borderRadius: 12,
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#fef2f2')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
-                >
-                  <LogOut size={15} /> Sign out
-                </button>
+                {isAdmin && menuItem('Integrations', Blocks, () => { setProfileOpen(false); navigate('/integrations') })}
+                {isAdmin && menuItem('Administration', Settings2, () => { setProfileOpen(false); navigate('/admin') })}
+                {menuItem('Sign out', LogOut, handleLogout, true)}
               </div>
             )}
           </div>
         ) : (
-          <Link
-            to="/login"
-            style={{
-              background: '#050505', color: 'white', borderRadius: 999,
-              padding: '9px 18px', fontSize: 13, fontWeight: 600,
-            }}
-          >
-            Sign in
-          </Link>
+          <Link to="/login" className="btn btn-primary btn-sm">Sign in</Link>
         )}
 
         {isMobile && user && (
           <button
             onClick={() => setMobileOpen((o) => !o)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', color: '#0b1f3a', padding: 4 }}
+            aria-label="Menu"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--ink-900)', padding: 4 }}
           >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileOpen ? <X size={21} strokeWidth={1.9} /> : <MenuIcon size={21} strokeWidth={1.9} />}
           </button>
         )}
       </div>
 
       {isMobile && mobileOpen && user && (
-        <div style={{ paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 4, animation: 'mobileNavDropIn 0.25s ease' }}>
+        <div style={{ paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 3, animation: 'dropIn 0.22s ease both' }}>
           {visible.map((l) => {
             const active = l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to)
             return (
@@ -200,16 +222,26 @@ export default function Navbar() {
                 key={l.to}
                 to={l.to}
                 style={{
-                  fontSize: 14, fontWeight: 500,
-                  color: active ? '#1A3A6B' : '#334155',
-                  background: active ? '#D6E4F7' : 'transparent',
-                  borderRadius: 14, padding: '10px 14px',
+                  fontSize: 14, fontWeight: 560,
+                  color: active ? 'var(--accent-700)' : 'var(--ink-700)',
+                  background: active ? 'var(--accent-100)' : 'transparent',
+                  borderRadius: 13, padding: '11px 15px',
                 }}
               >
                 {l.label}
               </Link>
             )
           })}
+          {isAdmin && (
+            <>
+              <Link to="/integrations" style={{ fontSize: 14, fontWeight: 560, color: 'var(--ink-700)', padding: '11px 15px', borderRadius: 13 }}>
+                Integrations
+              </Link>
+              <Link to="/admin" style={{ fontSize: 14, fontWeight: 560, color: 'var(--ink-700)', padding: '11px 15px', borderRadius: 13 }}>
+                Administration
+              </Link>
+            </>
+          )}
         </div>
       )}
     </nav>

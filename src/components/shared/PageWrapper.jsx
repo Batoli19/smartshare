@@ -1,32 +1,35 @@
+import { useState } from 'react'
 import Navbar from './Navbar'
-import Footer from './Footer'
+import CommandPalette from './CommandPalette'
 
-export default function PageWrapper({ children, fullWidth = false, wrapperStyle }) {
+// Standard chrome for every authenticated page: aurora backdrop, floating
+// glass nav, global search palette and a consistent content column.
+export default function PageWrapper({ children, wide = false }) {
+  const [searchOpen, setSearchOpen] = useState(false)
+
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        background: '#f8fafc',
-        width: '100%',
-        overflowX: 'hidden',
-        ...wrapperStyle,
-      }}
-    >
-      <Navbar />
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div className="aurora" aria-hidden>
+        <span className="blob" />
+      </div>
+      <Navbar onSearch={() => setSearchOpen(true)} />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={() => setSearchOpen(true)} />
       <main
-        style={{
-          flex: 1,
-          maxWidth: fullWidth ? undefined : 1280,
-          margin: '0 auto',
-          width: '100%',
-          padding: fullWidth ? '96px 0 0' : '110px 24px 40px',
-        }}
+        className="page-container anim-fade"
+        style={{ paddingTop: 104, paddingBottom: 56, flex: 1, maxWidth: wide ? 1400 : undefined }}
       >
         {children}
       </main>
-      <Footer />
+      <footer
+        style={{
+          textAlign: 'center',
+          padding: '18px 24px 26px',
+          fontSize: 12,
+          color: 'var(--ink-400)',
+        }}
+      >
+        SmartShare — secure virtual data room · encrypted at rest · every action audited
+      </footer>
     </div>
   )
 }

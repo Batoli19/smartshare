@@ -1,65 +1,63 @@
 import { useEffect, useState } from 'react'
 
-const DOTS = ['#E63946', '#F4A261', '#2A9D8F', '#1A3A6B']
-
-export default function PageLoader({ minDuration = 1400, onDone }) {
-  const [progress, setProgress] = useState(0)
-  const [label, setLabel] = useState('Loading...')
-  const [fading, setFading] = useState(false)
+// Brief boot veil: aurora + wordmark shimmer, then lifts.
+export default function PageLoader({ onDone }) {
+  const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
-    const t1 = setTimeout(() => setProgress(30), 100)
-    const t2 = setTimeout(() => {
-      setProgress(60)
-      setLabel('Almost ready...')
-    }, 700)
-    const t3 = setTimeout(() => {
-      setProgress(100)
-      setLabel('Done.')
-      setFading(true)
-      setTimeout(() => onDone?.(), 400)
-    }, minDuration)
-    return () => [t1, t2, t3].forEach(clearTimeout)
-  }, [minDuration, onDone])
+    const t1 = setTimeout(() => setLeaving(true), 900)
+    const t2 = setTimeout(() => onDone?.(), 1350)
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
+  }, [onDone])
 
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, background: 'white', zIndex: 5000,
-        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        opacity: fading ? 0 : 1, transition: 'opacity 0.4s ease', pointerEvents: fading ? 'none' : 'auto',
+        position: 'fixed',
+        inset: 0,
+        zIndex: 2000,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#eef1f8',
+        opacity: leaving ? 0 : 1,
+        transition: 'opacity 0.45s ease',
+        pointerEvents: leaving ? 'none' : 'auto',
       }}
     >
-      <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
-        {DOTS.map((c, i) => (
-          <div
-            key={c}
-            style={{
-              width: 14, height: 14, borderRadius: '50%', background: c,
-              animation: `dotReveal 0.5s cubic-bezier(0.16,1,0.3,1) ${i * 120}ms both`,
-            }}
-          />
-        ))}
+      <div className="aurora" style={{ zIndex: -1 }}>
+        <span className="blob" />
       </div>
-      <div
-        style={{
-          fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 28,
-          letterSpacing: '-0.03em', color: '#0b1f3a',
-          animation: 'fadeIn 0.4s ease 500ms both',
-        }}
-      >
-        Smart<span style={{ color: '#1A3A6B', animation: 'fadeIn 0.4s ease 700ms both', display: 'inline-block' }}>Share</span>
-      </div>
-      <div style={{ width: 120, height: 2, background: '#e2e8f0', borderRadius: 2, marginTop: 24, overflow: 'hidden' }}>
+      <div style={{ textAlign: 'center', animation: 'scaleUp 0.6s cubic-bezier(0.22,1,0.36,1) both' }}>
         <div
           style={{
-            height: '100%', width: `${progress}%`,
-            background: 'linear-gradient(90deg, #E63946, #F4A261, #2A9D8F, #1A3A6B)',
-            transition: 'width 0.4s ease',
+            fontFamily: 'var(--font-display)',
+            fontSize: 34,
+            fontWeight: 560,
+            letterSpacing: '-0.01em',
+            color: 'var(--ink-900)',
+          }}
+        >
+          SmartShare
+        </div>
+        <div
+          style={{
+            marginTop: 10,
+            height: 2,
+            width: 120,
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            borderRadius: 99,
+            background:
+              'linear-gradient(90deg, transparent, var(--accent-500), transparent)',
+            backgroundSize: '400px 100%',
+            animation: 'shimmer 1.1s linear infinite',
           }}
         />
       </div>
-      <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 12 }}>{label}</div>
     </div>
   )
 }

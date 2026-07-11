@@ -1,114 +1,196 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { FolderLock, FileText, Users, Eye, ArrowRight, History } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, DoorOpen, FileText, Eye, Link2, UserCheck, MessagesSquare } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { dataService } from '../services/dataService'
-import { PageWrapper, Card, KPICard, CenteredSpinner, EmptyState, Badge } from '../components/shared'
+import { PageWrapper, Panel, Badge, CenteredSpinner, EmptyState, Avatar } from '../components/shared'
 import { timeAgo, formatBytes } from '../utils/format'
 
-const actionColor = {
-  'auth': 'blue', 'file': 'green', 'permission': 'amber', 'room': 'gray', 'user': 'blue',
+const actionColors = {
+  auth: 'var(--ink-400)',
+  file: 'var(--accent-600)',
+  room: 'var(--violet-600)',
+  permission: 'var(--warn-700)',
+  share: 'var(--good-600)',
+  qa: 'var(--violet-600)',
+  comment: 'var(--accent-600)',
+  integration: 'var(--good-600)',
 }
 
 export default function DashboardPage() {
   const { user, isAdmin } = useAuth()
+  const navigate = useNavigate()
   const [rooms, setRooms] = useState(null)
   const [stats, setStats] = useState(null)
-  const [activity, setActivity] = useState([])
+  const [activity, setActivity] = useState(null)
 
   useEffect(() => {
-    dataService.listRooms(user.id, isAdmin).then(setRooms)
-    dataService.getStats().then(setStats)
-    dataService.listAudit({ limit: 8 }).then(setActivity)
+    let cancelled = false
+    async function load() {
+      const [r, s, a] = await Promise.all([
+        dataService.listRooms(user.id, isAdmin),
+        isAdmin ? dataService.getStats() : Promise.resolve(null),
+        dataService.listAudit({ limit: 9 }),
+      ])
+      if (!cancelled) {
+        setRooms(r)
+        setStats(s)
+        setActivity(a)
+      }
+    }
+    load()
+    return () => { cancelled = true }
   }, [user.id, isAdmin])
 
-  if (!rooms || !stats) return <PageWrapper><CenteredSpinner /></PageWrapper>
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const firstName = user.name.split(' ')[0]
+
+  if (!rooms) return <PageWrapper><CenteredSpinner /></PageWrapper>
+
+  const statItems = stats
+    ? [
+        { label: 'Documents', value: stats.totalFiles, icon: FileText, sub: formatBytes(stats.totalBytes) },
+        { label: 'Data rooms', value: stats.totalRooms, icon: DoorOpen, sub: `${stats.totalUsers} active people` },
+        { label: 'Document views', value: stats.totalViews, icon: Eye, sub: `${stats.totalDownloads} downloads` },
+        { label: 'Active share links', value: stats.activeShares, icon: Link2, sub: `${stats.openQuestions} open questions` },
+      ]
+    : null
 
   return (
     <PageWrapper>
-      <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#94a3b8', marginBottom: 6 }}>
-          Dashboard
-        </div>
-        <h1 style={{ fontSize: 'clamp(28px, 3.5vw, 40px)', fontWeight: 800, color: '#0b1f3a', letterSpacing: '-0.03em' }}>
-          Dumela, {user.name.split(' ')[0]} 👋
-        </h1>
-        <p style={{ color: '#64748b', fontSize: 16, marginTop: 8 }}>
-          Here is what is happening across your secure data rooms.
-        </p>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20, marginBottom: 40 }}>
-        <KPICard icon={FolderLock} label="Data rooms" value={rooms.length} color="blue" sub="You have access to" />
-        <KPICard icon={FileText} label="Documents" value={stats.totalFiles} color="teal" sub={formatBytes(stats.totalBytes) + ' stored'} />
-        <KPICard icon={Eye} label="Total views" value={stats.totalViews} color="amber" sub={`${stats.totalDownloads} downloads`} />
-        <KPICard icon={Users} label="Users" value={stats.totalUsers} color="red" sub="Across the platform" />
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 24 }}>
+      <div className="page-head" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Your data rooms</h2>
-            <Link to="/rooms" style={{ fontSize: 13, fontWeight: 600, color: '#1A3A6B', display: 'flex', alignItems: 'center', gap: 4 }}>
-              View all <ArrowRight size={14} />
-            </Link>
+          <div className="page-eyebrow">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h1 className="page-title">{greeting}, {firstName}.</h1>
+          <p className="page-sub">
+            {isAdmin
+              ? 'Here is what is moving across your data rooms.'
+              : 'Here are the rooms you have access to and what changed recently.'}
+          </p>
+        </div>
+        <Link to="/rooms" className="btn btn-secondary">
+          All data rooms <ArrowRight size={15} strokeWidth={1.9} />
+        </Link>
+      </div>
+
+      {isAdmin && stats?.pendingUsers > 0 && (
+        <Panel
+          strong
+          className="anim-fade"
+          style={{
+            display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
+            padding: '16px 22px', marginBottom: 22,
+            boxShadow: '0 0 0 1px rgba(61,102,230,0.25), var(--shadow-soft)',
+          }}
+        >
+          <span style={{ width: 38, height: 38, borderRadius: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-100)', color: 'var(--accent-700)', flexShrink: 0 }}>
+            <UserCheck size={18} strokeWidth={1.8} />
+          </span>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ fontWeight: 650, fontSize: 14 }}>
+              {stats.pendingUsers} access {stats.pendingUsers === 1 ? 'request' : 'requests'} awaiting your approval
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--ink-500)', marginTop: 2 }}>
+              New registrations stay outside every room until you approve them.
+            </div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {rooms.length === 0 && (
-              <Card><EmptyState title="No rooms yet" description="You have not been added to any data rooms." /></Card>
-            )}
-            {rooms.slice(0, 4).map((r) => (
-              <Link key={r.id} to={`/rooms/${r.id}`}>
-                <Card hover style={{ padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 12, background: `${r.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <FolderLock size={20} color={r.color} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 15 }}>{r.name}</div>
-                    <div style={{ fontSize: 13, color: '#64748b' }}>
-                      {r.fileCount} files · {r.memberCount} members
-                    </div>
-                  </div>
-                  <ArrowRight size={16} color="#94a3b8" />
-                </Card>
-              </Link>
+          <button className="btn btn-primary btn-sm" onClick={() => navigate('/users')}>Review requests</button>
+        </Panel>
+      )}
+
+      {statItems && (
+        <Panel className="anim-fade" style={{ padding: 0, marginBottom: 26, overflow: 'hidden' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))' }}>
+            {statItems.map((s, i) => (
+              <div
+                key={s.label}
+                style={{
+                  padding: '22px 24px',
+                  borderLeft: i > 0 ? '1px solid rgba(14,21,38,0.06)' : 'none',
+                  display: 'flex', flexDirection: 'column', gap: 3,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ink-500)', fontSize: 12.5, fontWeight: 600 }}>
+                  <s.icon size={14} strokeWidth={1.8} /> {s.label}
+                </div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 560, letterSpacing: '-0.01em', marginTop: 4 }}>
+                  {s.value.toLocaleString()}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--ink-400)' }}>{s.sub}</div>
+              </div>
             ))}
           </div>
-        </div>
+        </Panel>
+      )}
 
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a' }}>Recent activity</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 22, alignItems: 'start' }}>
+        {/* Rooms quick access */}
+        <Panel style={{ padding: '10px 8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px 8px' }}>
+            <h2 className="section-title">Your data rooms</h2>
+            <Badge color="glass">{rooms.length}</Badge>
+          </div>
+          {rooms.length === 0 ? (
+            <EmptyState
+              compact
+              icon={DoorOpen}
+              title="No rooms yet"
+              description={isAdmin ? 'Create your first secure room to start sharing.' : 'You have not been added to any rooms yet.'}
+            />
+          ) : (
+            <div className="stagger">
+              {rooms.slice(0, 5).map((r) => (
+                <div key={r.id} className="row row-hover" onClick={() => navigate(`/rooms/${r.id}`)}>
+                  <span style={{ width: 10, height: 10, borderRadius: 4, background: r.color, flexShrink: 0, boxShadow: `0 0 0 4px ${r.color}22` }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 620, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--ink-500)', marginTop: 1 }}>
+                      {r.fileCount} {r.fileCount === 1 ? 'document' : 'documents'} · {r.memberCount} {r.memberCount === 1 ? 'person' : 'people'}
+                    </div>
+                  </div>
+                  {r.openQuestions > 0 && (
+                    <Badge color="violet"><MessagesSquare size={11} strokeWidth={2} /> {r.openQuestions}</Badge>
+                  )}
+                  <ArrowRight size={15} strokeWidth={1.9} style={{ color: 'var(--ink-300)', flexShrink: 0 }} />
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        {/* Recent activity */}
+        <Panel style={{ padding: '10px 8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px 8px' }}>
+            <h2 className="section-title">Recent activity</h2>
             {isAdmin && (
-              <Link to="/audit" style={{ fontSize: 13, fontWeight: 600, color: '#1A3A6B', display: 'flex', alignItems: 'center', gap: 4 }}>
-                Full audit trail <ArrowRight size={14} />
+              <Link to="/audit" style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--accent-600)' }}>
+                Full audit trail
               </Link>
             )}
           </div>
-          <Card>
-            {activity.length === 0 ? (
-              <EmptyState icon={History} title="No activity yet" />
-            ) : (
-              activity.map((a, i) => (
-                <div
-                  key={a.id}
-                  style={{
-                    padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 12,
-                    borderBottom: i < activity.length - 1 ? '1px solid #f1f5f9' : 'none',
-                  }}
-                >
-                  <Badge color={actionColor[a.action.split('.')[0]] || 'gray'}>{a.action}</Badge>
+          {!activity || activity.length === 0 ? (
+            <EmptyState compact icon={Eye} title="Quiet so far" description="Activity will appear here as people work." />
+          ) : (
+            <div className="stagger">
+              {activity.map((a) => (
+                <div key={a.id} className="row" style={{ alignItems: 'flex-start' }}>
+                  <Avatar name={a.userName} size={30} style={{ marginTop: 2 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, color: '#334155', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      <strong>{a.userName}</strong> — {a.detail}
+                    <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+                      <span style={{ fontWeight: 630 }}>{a.userName}</span>{' '}
+                      <span style={{ color: 'var(--ink-500)' }}>{a.detail}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
+                      <span className="dot" style={{ background: actionColors[a.action.split('.')[0]] || 'var(--ink-300)' }} />
+                      <span style={{ fontSize: 11.5, color: 'var(--ink-400)' }}>{timeAgo(a.ts)}</span>
                     </div>
                   </div>
-                  <span style={{ fontSize: 12, color: '#94a3b8', flexShrink: 0 }}>{timeAgo(a.ts)}</span>
                 </div>
-              ))
-            )}
-          </Card>
-        </div>
+              ))}
+            </div>
+          )}
+        </Panel>
       </div>
     </PageWrapper>
   )
