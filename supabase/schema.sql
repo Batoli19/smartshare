@@ -251,11 +251,53 @@ create policy questions_update on questions for update using (is_admin() or is_r
 create policy answers_read   on answers for select using (auth.uid() is not null);
 create policy answers_insert on answers for insert with check (auth.uid() is not null);
 
--- shares: room members create/manage; token resolution runs through a
--- security-definer RPC if you want fully anonymous access (see docs)
+-- shares: room members create/manage; anonymous token resolution runs
+-- through the resolve_share() security-definer RPC below
 create policy shares_read   on shares for select using (is_admin() or is_room_member(room_id));
 create policy shares_insert on shares for insert with check (is_admin() or is_room_member(room_id));
 create policy shares_update on shares for update using (is_admin() or created_by = auth.uid());
+
+-- ---- anonymous share-link resolution ------------------------------------
+-- Visitors with a share link have no session; this definer RPC exposes
+-- exactly one share (with its item + room) per valid token, nothing more.
+create or replace function resolve_share (share_token text) returns json as $$
+  select json_build_object(
+    'share', json_build_object(
+      'id', s.id, 'item_id', s.item_id, 'room_id', s.room_id,
+      'created_by', s.created_by, 'created_by_name', s.created_by_name,
+      'token', s.token, 'expires_at', s.expires_at,
+      'allow_download', s.allow_download, 'revoked', s.revoked,
+      'views', s.views, 'created_at', s.created_at
+    ),
+    'item', json_build_object(
+      'id', i.id, 'room_id', i.room_id, 'type', i.type, 'name', i.name,
+      'mime', i.mime, 'size', i.size, 'storage_path', i.storage_path,
+      'created_at', i.created_at, 'views', i.views, 'downloads', i.downloads
+    ),
+    'room', json_build_object('id', r.id, 'name', r.name, 'watermark', r.watermark)
+  )
+  from shares s
+  join items i on i.id = s.item_id
+  join rooms r on r.id = s.room_id
+  where s.token = share_token
+    and not s.revoked
+    and (s.expires_at is null or s.expires_at > now());
+$$ language sql security definer;
+
+-- Storage: let holders of an ACTIVE share sign URLs for exactly that object.
+create policy "shared objects readable via active share"
+on storage.objects for select
+using (
+  bucket_id = 'room-files'
+  and exists (
+    select 1
+    from public.shares s
+    join public.items i on i.id = s.item_id
+    where i.storage_path = name
+      and not s.revoked
+      and (s.expires_at is null or s.expires_at > now())
+  )
+);
 
 -- integrations & envelopes: admins
 create policy integrations_read  on integrations for select using (auth.uid() is not null);

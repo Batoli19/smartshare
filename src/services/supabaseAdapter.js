@@ -138,7 +138,11 @@ export const supabaseAdapter = {
     const { data, error } = await supabase.functions.invoke('invite-user', {
       body: { name, email, role, title },
     })
-    if (error) throw new Error(error.message)
+    if (error)
+      throw new Error(
+        'Direct invitations need the invite-user edge function deployed. ' +
+          'For now, ask them to register themselves — they will appear under Access requests for your approval.'
+      )
     return data
   },
 
@@ -371,23 +375,33 @@ export const supabaseAdapter = {
   },
 
   async getShareByToken(token) {
-    const row = await one(supabase.from('shares').select('*, item:items(*), room:rooms(id, name, watermark)').eq('token', token).single())
-    const share = toShare(row)
-    if (share.state !== 'active')
-      throw new Error(share.state === 'revoked' ? 'This link has been revoked' : 'This link has expired')
-    return { share, item: toItem(row.item), room: row.room }
+    // Anonymous-safe: the definer RPC exposes exactly one share per valid
+    // token — visitors never touch the RLS-protected tables directly.
+    const { data, error } = await supabase.rpc('resolve_share', { share_token: token })
+    if (error) throw new Error(error.message)
+    if (!data) throw new Error('This link is invalid, expired or revoked')
+    return {
+      share: toShare(data.share),
+      item: toItem(data.item),
+      room: data.room,
+    }
   },
 
-  async trackShareView(shareId, visitorEmail) {
+  async getSharedFileUrl(item) {
+    // The storage policy allows signing URLs only for objects with an
+    // active share, so this works without a session.
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(item.storagePath, 300)
+    if (error) throw new Error(error.message)
+    return data.signedUrl
+  },
+
+  async trackShareView({ shareId, roomId, itemName, visitorEmail }) {
     await supabase.rpc('increment_share_views', { share_id: shareId })
-    const { data } = await supabase.from('shares').select('room_id, item:items(name)').eq('id', shareId).single()
-    if (data) {
-      await this.logAudit({
-        userId: null, userName: visitorEmail || 'External visitor',
-        action: 'share.view', roomId: data.room_id,
-        detail: `Opened share link for "${data.item?.name || 'document'}"`,
-      })
-    }
+    await this.logAudit({
+      userId: null, userName: visitorEmail || 'External visitor',
+      action: 'share.view', roomId,
+      detail: `Opened share link for "${itemName || 'document'}"`,
+    })
   },
 
   // ---- comments ----

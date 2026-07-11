@@ -31,11 +31,16 @@ export default function SharePage() {
     e.preventDefault()
     if (!validateEmail(email)) return setEmailErr('Enter your email to continue')
     setEmailErr('')
-    const rawUrl = await dataService.getFileUrl(payload.item.id)
+    const rawUrl = await dataService.getSharedFileUrl(payload.item)
     const blob = await (await fetch(rawUrl)).blob()
     setUrl(URL.createObjectURL(new Blob([blob], { type: payload.item.mime || 'application/octet-stream' })))
     if (payload.item.mime?.startsWith('text/')) setTextContent(await blob.text())
-    await dataService.trackShareView(payload.share.id, email.trim())
+    await dataService.trackShareView({
+      shareId: payload.share.id,
+      roomId: payload.share.roomId,
+      itemName: payload.item.name,
+      visitorEmail: email.trim(),
+    })
     setState('open')
   }
 

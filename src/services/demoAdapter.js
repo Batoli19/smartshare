@@ -425,17 +425,20 @@ export const demoAdapter = {
     }
   },
 
-  async trackShareView(shareId, visitorEmail) {
+  async getSharedFileUrl(item) {
+    return this.getFileUrl(item.id)
+  },
+
+  async trackShareView({ shareId, roomId, itemName, visitorEmail }) {
     const db = await ensureDb()
     const share = db.shares.find((s) => s.id === shareId)
     if (share) {
       share.views = (share.views || 0) + 1
       saveDb(db)
-      const item = db.items.find((i) => i.id === share.itemId)
       await this.logAudit({
         userId: null, userName: visitorEmail || 'External visitor',
-        action: 'share.view', roomId: share.roomId,
-        detail: `Opened share link for "${item?.name || 'document'}"`,
+        action: 'share.view', roomId,
+        detail: `Opened share link for "${itemName || 'document'}"`,
       })
     }
   },
