@@ -76,10 +76,15 @@ export const supabaseAdapter = {
     })
     if (error) throw new Error(error.message)
     // A DB trigger creates the profile row with status from org_settings.
+    if (!data.session) {
+      // Email confirmation is enabled on the project: no session until the
+      // user clicks the link, and RLS blocks reading the profile as anon.
+      return { user: { name, email }, pending: true, reason: 'confirm' }
+    }
     const profile = await one(supabase.from('profiles').select(profileFields).eq('id', data.user.id).single())
     if (profile.status === 'pending') {
       await supabase.auth.signOut()
-      return { user: toUser(profile), pending: true }
+      return { user: toUser(profile), pending: true, reason: 'approval' }
     }
     return { user: toUser(profile), pending: false }
   },

@@ -89,7 +89,7 @@ export const demoAdapter = {
       user.lastActive = now()
       saveDb(db)
     }
-    return { user: stripPassword(user), pending: status === 'pending' }
+    return { user: stripPassword(user), pending: status === 'pending', reason: 'approval' }
   },
 
   async signOut() {

@@ -23,7 +23,7 @@ export default function AuthPage() {
   const [form, setForm] = useState({ name: '', title: '', email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
-  const [pendingNotice, setPendingNotice] = useState(false)
+  const [pendingNotice, setPendingNotice] = useState(null) // 'approval' | 'confirm' | null
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
@@ -54,14 +54,14 @@ export default function AuthPage() {
         await login(form.email, form.password)
         navigate(location.state?.from || '/', { replace: true })
       } else {
-        const { pending } = await register({
+        const { pending, reason } = await register({
           name: form.name.trim(),
           title: form.title.trim(),
           email: form.email.trim(),
           password: form.password,
         })
         if (pending) {
-          setPendingNotice(true)
+          setPendingNotice(reason || 'approval')
         } else {
           toast('Welcome to SmartShare', 'success')
           navigate('/', { replace: true })
@@ -89,7 +89,7 @@ export default function AuthPage() {
   const switchMode = (m) => {
     setMode(m)
     setErrors({})
-    setPendingNotice(false)
+    setPendingNotice(null)
   }
 
   const strengthColors = ['var(--bad-600)', 'var(--warn-700)', 'var(--warn-700)', 'var(--good-600)', 'var(--good-600)']
@@ -185,10 +185,13 @@ export default function AuthPage() {
               >
                 <Fingerprint size={26} strokeWidth={1.6} />
               </span>
-              <h2 style={{ fontSize: 21, fontWeight: 650 }}>Request received</h2>
+              <h2 style={{ fontSize: 21, fontWeight: 650 }}>
+                {pendingNotice === 'confirm' ? 'Confirm your email' : 'Request received'}
+              </h2>
               <p style={{ color: 'var(--ink-500)', fontSize: 14, lineHeight: 1.7, marginTop: 10 }}>
-                Your access request is with the administrators. You'll be able to sign in as soon
-                as it's approved — this keeps the data room invitation-grade secure.
+                {pendingNotice === 'confirm'
+                  ? 'We sent a confirmation link to your inbox. Click it, then sign in here. If administrator approval is also required, an admin will clear you after that.'
+                  : "Your access request is with the administrators. You'll be able to sign in as soon as it's approved — this keeps the data room invitation-grade secure."}
               </p>
               <Button variant="secondary" style={{ marginTop: 22 }} onClick={() => switchMode('login')}>
                 Back to sign in
