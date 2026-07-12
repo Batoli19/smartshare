@@ -146,6 +146,11 @@ export const supabaseAdapter = {
     return data
   },
 
+  async changePassword(_userId, _currentPassword, newPassword) {
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) throw new Error(error.message)
+  },
+
   async updateUser(userId, patch) {
     const payload = {}
     for (const k of ['role', 'status', 'title', 'name']) if (k in patch) payload[k] = patch[k]

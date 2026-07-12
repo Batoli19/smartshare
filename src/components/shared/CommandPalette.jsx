@@ -120,7 +120,7 @@ export default function CommandPalette({ open, onClose, onOpen }) {
           boxShadow: '0 0 0 1px var(--glass-edge), var(--shadow-pop)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 18px', borderBottom: '1px solid rgba(14,21,38,0.07)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 18px', borderBottom: '1px solid var(--line)' }}>
           <Search size={17} strokeWidth={1.9} style={{ color: 'var(--ink-400)', flexShrink: 0 }} />
           <input
             ref={inputRef}

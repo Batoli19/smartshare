@@ -219,7 +219,7 @@ export default function UsersPage() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer',
                     padding: '11px 14px', borderRadius: 13,
-                    background: invite.role === r.id ? 'var(--accent-100)' : 'rgba(14,21,38,0.04)',
+                    background: invite.role === r.id ? 'var(--accent-100)' : 'var(--well)',
                     boxShadow: invite.role === r.id ? '0 0 0 1.5px var(--accent-400)' : 'none',
                     transition: 'all 0.15s ease',
                   }}

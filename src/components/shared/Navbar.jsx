@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu as MenuIcon, X, Search, LogOut, Settings2, Blocks, ShieldCheck, DoorClosed } from 'lucide-react'
+import { Menu as MenuIcon, X, Search, LogOut, Settings2, Blocks, ShieldCheck, DoorClosed, SlidersHorizontal } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { demoForced, exitDemo } from '../../services/dataService'
 import Avatar from './Avatar'
@@ -64,7 +64,7 @@ export default function Navbar({ onSearch }) {
         color: danger ? 'var(--bad-600)' : 'var(--ink-700)',
         borderRadius: 12, transition: 'background 0.14s ease', textAlign: 'left',
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = danger ? 'var(--bad-100)' : 'rgba(14,21,38,0.05)')}
+      onMouseEnter={(e) => (e.currentTarget.style.background = danger ? 'var(--bad-100)' : 'var(--well)')}
       onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
     >
       <Icon size={15} strokeWidth={1.8} /> {label}
@@ -81,10 +81,10 @@ export default function Navbar({ onSearch }) {
         zIndex: 900,
         width: isMobile ? 'calc(100% - 24px)' : 'auto',
         maxWidth: 'calc(100% - 24px)',
-        background: scrolled ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.7)',
+        background: 'var(--glass-bg-strong)',
         backdropFilter: 'blur(24px) saturate(180%)',
         WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-        border: '1px solid rgba(255,255,255,0.8)',
+        border: '1px solid var(--glass-border)',
         boxShadow: '0 0 0 1px rgba(14,21,38,0.05), 0 16px 44px -18px rgba(14,21,38,0.22)',
         borderRadius: isMobile ? 26 : 999,
         padding: isMobile ? '9px 14px' : '7px 10px',
@@ -133,7 +133,7 @@ export default function Navbar({ onSearch }) {
                     borderRadius: 999, padding: '8px 15px',
                     transition: 'all 0.16s ease',
                   }}
-                  onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'rgba(14,21,38,0.05)' }}
+                  onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'var(--well)' }}
                   onMouseLeave={(e) => { if (!active) e.currentTarget.style.background = 'transparent' }}
                 >
                   {l.label}
@@ -151,14 +151,14 @@ export default function Navbar({ onSearch }) {
             aria-label="Search"
             style={{
               display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer',
-              border: '1px solid rgba(14,21,38,0.08)',
-              background: 'rgba(255,255,255,0.55)',
+              border: '1px solid var(--line)',
+              background: 'var(--bubble)',
               borderRadius: 999, padding: isMobile ? 8 : '7px 13px',
               color: 'var(--ink-400)', fontSize: 12.5, fontWeight: 500,
               transition: 'all 0.16s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.95)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.55)')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--well)')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--bubble)')}
           >
             <Search size={14} strokeWidth={1.9} />
             {!isMobile && (
@@ -188,11 +188,12 @@ export default function Navbar({ onSearch }) {
                   boxShadow: '0 0 0 1px var(--glass-edge), var(--shadow-lift)',
                 }}
               >
-                <div style={{ padding: '10px 14px 12px', borderBottom: '1px solid rgba(14,21,38,0.06)', marginBottom: 4 }}>
+                <div style={{ padding: '10px 14px 12px', borderBottom: '1px solid var(--line)', marginBottom: 4 }}>
                   <div style={{ fontWeight: 650, fontSize: 14 }}>{user.name}</div>
                   <div style={{ fontSize: 12, color: 'var(--ink-500)', marginTop: 1 }}>{user.email}</div>
                   <span className="chip chip-blue" style={{ marginTop: 8, textTransform: 'capitalize' }}>{user.role}</span>
                 </div>
+                {menuItem('Settings', SlidersHorizontal, () => { setProfileOpen(false); navigate('/settings') })}
                 {isAdmin && menuItem('Integrations', Blocks, () => { setProfileOpen(false); navigate('/integrations') })}
                 {isAdmin && menuItem('Administration', Settings2, () => { setProfileOpen(false); navigate('/admin') })}
                 {demoForced &&

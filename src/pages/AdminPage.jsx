@@ -47,7 +47,7 @@ export default function AdminPage() {
   if (!settings || !stats) return <PageWrapper><CenteredSpinner /></PageWrapper>
 
   const policyRow = (title, text, control) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '15px 0', borderTop: '1px solid rgba(14,21,38,0.06)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '15px 0', borderTop: '1px solid var(--line)' }}>
       <div style={{ flex: 1 }}>
         <div style={{ fontWeight: 630, fontSize: 14 }}>{title}</div>
         <div style={{ fontSize: 12.5, color: 'var(--ink-500)', marginTop: 3, lineHeight: 1.55 }}>{text}</div>
@@ -143,7 +143,7 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, borderTop: '1px solid rgba(14,21,38,0.06)', paddingTop: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, borderTop: '1px solid var(--line)', paddingTop: 14 }}>
               <Badge color="green" dot>Encryption at rest active</Badge>
               <Badge color="green" dot>Audit trail recording</Badge>
             </div>

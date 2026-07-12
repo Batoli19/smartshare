@@ -101,7 +101,7 @@ export default function ShareModal({ item, room, onClose }) {
             </div>
             <Toggle on={allowDownload} onChange={setAllowDownload} label="Allow download" />
           </div>
-          <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'rgba(14,21,38,0.04)', borderRadius: 12, padding: '11px 14px' }}>
+          <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'var(--well)', borderRadius: 12, padding: '11px 14px' }}>
             Visitors identify themselves with an email before the document opens. Every view is
             logged, and you can revoke the link at any time from Security.
           </div>

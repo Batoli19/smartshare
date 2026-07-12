@@ -20,7 +20,7 @@ export default function EmptyState({ icon: Icon, title, description, action, com
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: 8,
-            background: 'rgba(255,255,255,0.7)',
+            background: 'var(--bubble)',
             boxShadow: '0 0 0 1px rgba(14,21,38,0.06), 0 10px 24px -12px rgba(14,21,38,0.2)',
             color: 'var(--ink-400)',
           }}

@@ -34,6 +34,16 @@ export function AuthProvider({ children }) {
     return { user: u, pending }
   }, [])
 
+  const updateProfile = useCallback(
+    async (patch) => {
+      const u = await dataService.updateUser(user.id, patch)
+      setUser(u)
+      dataService.logAudit({ userId: u.id, userName: u.name, action: 'profile.update', detail: 'Updated their profile' })
+      return u
+    },
+    [user]
+  )
+
   const logout = useCallback(async () => {
     if (user) {
       await dataService.logAudit({ userId: user.id, userName: user.name, action: 'auth.logout', detail: 'Signed out' })
@@ -45,7 +55,7 @@ export function AuthProvider({ children }) {
   const isAdmin = user?.role === 'admin'
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, isDemoMode }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, isAdmin, isDemoMode }}>
       {children}
     </AuthContext.Provider>
   )

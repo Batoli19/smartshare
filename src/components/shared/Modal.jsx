@@ -69,7 +69,7 @@ export default function Modal({ open, onClose, title, subtitle, children, footer
               justifyContent: 'flex-end',
               gap: 10,
               padding: '16px 26px',
-              borderTop: '1px solid rgba(14,21,38,0.06)',
+              borderTop: '1px solid var(--line)',
             }}
           >
             {footer}

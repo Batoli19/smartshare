@@ -162,7 +162,7 @@ export default function AuthPage() {
                 key={a.title}
                 style={{
                   padding: '16px 2px',
-                  borderTop: i === 0 ? 'none' : '1px solid rgba(14,21,38,0.08)',
+                  borderTop: i === 0 ? 'none' : '1px solid var(--line)',
                   display: 'flex', gap: 16, alignItems: 'baseline',
                 }}
               >
@@ -263,7 +263,7 @@ export default function AuthPage() {
               </form>
 
               {isDemoMode && mode === 'login' && (
-                <div style={{ marginTop: 24, borderTop: '1px solid rgba(14,21,38,0.07)', paddingTop: 20 }}>
+                <div style={{ marginTop: 24, borderTop: '1px solid var(--line)', paddingTop: 20 }}>
                   {demoOk ? (
                     <>
                       <div style={{ fontSize: 12, color: 'var(--ink-400)', marginBottom: 12, textAlign: 'center' }}>
@@ -309,7 +309,7 @@ export default function AuthPage() {
               )}
 
               {!isDemoMode && mode === 'login' && (
-                <div style={{ marginTop: 22, borderTop: '1px solid rgba(14,21,38,0.07)', paddingTop: 16, textAlign: 'center' }}>
+                <div style={{ marginTop: 22, borderTop: '1px solid var(--line)', paddingTop: 16, textAlign: 'center' }}>
                   {demoGateOpen ? (
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
                       <span className="input-wrap" style={{ maxWidth: 220 }}>

@@ -22,7 +22,7 @@ export default function PageLoader({ onDone }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#eef1f8',
+        background: 'var(--page-bg)',
         opacity: leaving ? 0 : 1,
         transition: 'opacity 0.45s ease',
         pointerEvents: leaving ? 'none' : 'auto',

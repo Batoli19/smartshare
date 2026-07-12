@@ -90,7 +90,7 @@ export default function CommentsDrawer({ item, room, onClose, onChanged }) {
                 <div
                   style={{
                     marginTop: 5, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ink-700)',
-                    background: 'rgba(255,255,255,0.65)', borderRadius: '4px 14px 14px 14px',
+                    background: 'var(--bubble)', borderRadius: '4px 14px 14px 14px',
                     padding: '10px 13px', boxShadow: '0 0 0 1px rgba(14,21,38,0.05)',
                   }}
                 >

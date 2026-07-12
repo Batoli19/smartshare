@@ -13,6 +13,7 @@ const UsersPage = lazy(() => import('./pages/UsersPage'))
 const AuditPage = lazy(() => import('./pages/AuditPage'))
 const IntegrationsPage = lazy(() => import('./pages/IntegrationsPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 
 export default function App() {
   const [booting, setBooting] = useState(true)
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/rooms/:roomId" element={<RoomDetailPage />} />
             <Route path="/rooms/:roomId/view/:itemId" element={<ViewerPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
           <Route element={<ProtectedRoute adminOnly />}>
             <Route path="/reports" element={<ReportsPage />} />

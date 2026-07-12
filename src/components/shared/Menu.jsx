@@ -69,7 +69,7 @@ export default function Menu({ trigger, items, align = 'right' }) {
                     transition: 'background 0.14s ease',
                   }}
                   onMouseEnter={(e) =>
-                    (e.currentTarget.style.background = item.danger ? 'var(--bad-100)' : 'rgba(14,21,38,0.05)')
+                    (e.currentTarget.style.background = item.danger ? 'var(--bad-100)' : 'var(--well)')
                   }
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                 >

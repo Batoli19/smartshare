@@ -65,7 +65,7 @@ export default function Drawer({ open, onClose, title, subtitle, children, foote
           </button>
         </div>
         <div style={{ flex: 1, overflowY: 'auto', padding: '4px 24px 20px' }}>{children}</div>
-        {footer && <div style={{ padding: '14px 20px', borderTop: '1px solid rgba(14,21,38,0.06)' }}>{footer}</div>}
+        {footer && <div style={{ padding: '14px 20px', borderTop: '1px solid var(--line)' }}>{footer}</div>}
       </div>
     </div>,
     document.body

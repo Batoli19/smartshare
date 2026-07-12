@@ -145,6 +145,17 @@ export const demoAdapter = {
     return stripPassword(user)
   },
 
+  async changePassword(userId, currentPassword, newPassword) {
+    const db = await ensureDb()
+    const user = db.users.find((u) => u.id === userId)
+    if (!user) throw new Error('User not found')
+    if (user.password !== currentPassword) throw new Error('Current password is incorrect')
+    if (newPassword.length < (db.settings.passwordMinLength || 8))
+      throw new Error(`Password must be at least ${db.settings.passwordMinLength || 8} characters`)
+    user.password = newPassword
+    saveDb(db)
+  },
+
   async updateUser(userId, patch) {
     const db = await ensureDb()
     const user = db.users.find((u) => u.id === userId)

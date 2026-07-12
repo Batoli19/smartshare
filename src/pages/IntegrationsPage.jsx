@@ -126,7 +126,7 @@ export default function IntegrationsPage() {
                   style={{
                     width: 50, height: 50, borderRadius: 16, flexShrink: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(255,255,255,0.75)',
+                    background: 'var(--bubble)',
                     boxShadow: '0 0 0 1px rgba(14,21,38,0.07), 0 8px 20px -10px rgba(14,21,38,0.25)',
                   }}
                 >
@@ -173,7 +173,7 @@ export default function IntegrationsPage() {
 
               {/* email preferences */}
               {integ.provider === 'email' && integ.connected && (
-                <div style={{ marginTop: 18, borderTop: '1px solid rgba(14,21,38,0.06)', paddingTop: 6 }}>
+                <div style={{ marginTop: 18, borderTop: '1px solid var(--line)', paddingTop: 6 }}>
                   {emailPrefs.map((p) => (
                     <div key={p.key} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0' }}>
                       <div style={{ flex: 1 }}>
@@ -188,7 +188,7 @@ export default function IntegrationsPage() {
 
               {/* docusign envelopes */}
               {integ.provider === 'docusign' && integ.connected && (
-                <div style={{ marginTop: 18, borderTop: '1px solid rgba(14,21,38,0.06)', paddingTop: 14 }}>
+                <div style={{ marginTop: 18, borderTop: '1px solid var(--line)', paddingTop: 14 }}>
                   <div style={{ fontSize: 12, fontWeight: 650, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-400)', marginBottom: 6 }}>
                     Envelopes
                   </div>
@@ -240,7 +240,7 @@ export default function IntegrationsPage() {
           {connectTarget === 'office365' && (
             <>
               <Input label="Microsoft 365 tenant" placeholder="yourcompany.onmicrosoft.com" value={connectForm.tenant || ''} onChange={(e) => setConnectForm((f) => ({ ...f, tenant: e.target.value }))} />
-              <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'rgba(14,21,38,0.04)', borderRadius: 12, padding: '11px 14px' }}>
+              <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'var(--well)', borderRadius: 12, padding: '11px 14px' }}>
                 In production this opens the Microsoft consent screen and requests read-write
                 access to files you choose. Nothing leaves the data room's permission model.
               </div>
@@ -249,7 +249,7 @@ export default function IntegrationsPage() {
           {connectTarget === 'docusign' && (
             <>
               <Input label="DocuSign account" placeholder="Thebe Deal Team" value={connectForm.account || ''} onChange={(e) => setConnectForm((f) => ({ ...f, account: e.target.value }))} />
-              <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'rgba(14,21,38,0.04)', borderRadius: 12, padding: '11px 14px' }}>
+              <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'var(--well)', borderRadius: 12, padding: '11px 14px' }}>
                 In production this runs the DocuSign OAuth grant. Envelopes are sent under your
                 account and completion lands back in the audit trail automatically.
               </div>
@@ -258,7 +258,7 @@ export default function IntegrationsPage() {
           {connectTarget === 'email' && (
             <>
               <Input label="Send from" placeholder="vault@yourcompany.com" value={connectForm.fromAddress || ''} onChange={(e) => setConnectForm((f) => ({ ...f, fromAddress: e.target.value }))} />
-              <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'rgba(14,21,38,0.04)', borderRadius: 12, padding: '11px 14px' }}>
+              <div style={{ fontSize: 12.5, color: 'var(--ink-500)', lineHeight: 1.6, background: 'var(--well)', borderRadius: 12, padding: '11px 14px' }}>
                 In production this verifies the sending domain (SPF/DKIM) so notifications land
                 in inboxes, not spam.
               </div>

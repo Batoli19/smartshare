@@ -75,7 +75,7 @@ export default function QATab({ room, perms, onChanged }) {
               <CornerDownRight size={15} strokeWidth={1.8} style={{ color: 'var(--ink-300)', marginTop: 4, flexShrink: 0 }} />
               <div
                 style={{
-                  flex: 1, background: 'rgba(255,255,255,0.6)', borderRadius: 14,
+                  flex: 1, background: 'var(--bubble)', borderRadius: 14,
                   padding: '12px 15px', boxShadow: '0 0 0 1px rgba(14,21,38,0.05)',
                 }}
               >

@@ -107,7 +107,7 @@ export default function DashboardPage() {
                 key={s.label}
                 style={{
                   padding: '22px 24px',
-                  borderLeft: i > 0 ? '1px solid rgba(14,21,38,0.06)' : 'none',
+                  borderLeft: i > 0 ? '1px solid var(--line)' : 'none',
                   display: 'flex', flexDirection: 'column', gap: 3,
                 }}
               >

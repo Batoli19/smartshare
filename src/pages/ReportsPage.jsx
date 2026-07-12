@@ -103,7 +103,7 @@ export default function ReportsPage() {
       <Panel style={{ padding: 0, marginBottom: 22, overflow: 'hidden' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           {kpis.map((k, i) => (
-            <div key={k.label} style={{ padding: '20px 24px', borderLeft: i > 0 ? '1px solid rgba(14,21,38,0.06)' : 'none' }}>
+            <div key={k.label} style={{ padding: '20px 24px', borderLeft: i > 0 ? '1px solid var(--line)' : 'none' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ink-500)', fontSize: 12.5, fontWeight: 600 }}>
                 <k.icon size={14} strokeWidth={1.8} /> {k.label}
               </div>
