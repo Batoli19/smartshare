@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu as MenuIcon, X, Search, LogOut, Settings2, Blocks, ShieldCheck } from 'lucide-react'
+import { Menu as MenuIcon, X, Search, LogOut, Settings2, Blocks, ShieldCheck, DoorClosed } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { demoForced, exitDemo } from '../../services/dataService'
 import Avatar from './Avatar'
 
 const links = [
@@ -194,6 +195,11 @@ export default function Navbar({ onSearch }) {
                 </div>
                 {isAdmin && menuItem('Integrations', Blocks, () => { setProfileOpen(false); navigate('/integrations') })}
                 {isAdmin && menuItem('Administration', Settings2, () => { setProfileOpen(false); navigate('/admin') })}
+                {demoForced &&
+                  menuItem('Exit demo workspace', DoorClosed, () => {
+                    exitDemo()
+                    window.location.href = '/login'
+                  })}
                 {menuItem('Sign out', LogOut, handleLogout, true)}
               </div>
             )}

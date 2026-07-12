@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Lock, Mail, User, Briefcase, ShieldCheck, Fingerprint } from 'lucide-react'
+import { Lock, Mail, User, Briefcase, ShieldCheck, Fingerprint, KeyRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { unlockDemo, demoForced } from '../services/dataService'
 import { Button, Input } from '../components/shared'
 import { validateEmail } from '../utils/format'
 
@@ -24,6 +25,11 @@ export default function AuthPage() {
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [pendingNotice, setPendingNotice] = useState(null) // 'approval' | 'confirm' | null
+  // Demo sandbox is gated: personas stay hidden until the access code is
+  // entered (skipped when this session already unlocked it).
+  const [demoOk, setDemoOk] = useState(demoForced)
+  const [demoCode, setDemoCode] = useState('')
+  const [demoGateOpen, setDemoGateOpen] = useState(false)
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
@@ -258,14 +264,92 @@ export default function AuthPage() {
 
               {isDemoMode && mode === 'login' && (
                 <div style={{ marginTop: 24, borderTop: '1px solid rgba(14,21,38,0.07)', paddingTop: 20 }}>
-                  <div style={{ fontSize: 12, color: 'var(--ink-400)', marginBottom: 12, textAlign: 'center' }}>
-                    Demo workspace — enter as
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-                    <Button variant="secondary" size="sm" onClick={() => demoLogin('admin@smartshare.demo')}>Administrator</Button>
-                    <Button variant="ghost" size="sm" onClick={() => demoLogin('thabo@smartshare.demo')}>Contributor</Button>
-                    <Button variant="ghost" size="sm" onClick={() => demoLogin('lesego@smartshare.demo')}>View-only guest</Button>
-                  </div>
+                  {demoOk ? (
+                    <>
+                      <div style={{ fontSize: 12, color: 'var(--ink-400)', marginBottom: 12, textAlign: 'center' }}>
+                        Demo workspace unlocked — enter as
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <Button variant="secondary" size="sm" onClick={() => demoLogin('admin@smartshare.demo')}>Administrator</Button>
+                        <Button variant="ghost" size="sm" onClick={() => demoLogin('thabo@smartshare.demo')}>Contributor</Button>
+                        <Button variant="ghost" size="sm" onClick={() => demoLogin('lesego@smartshare.demo')}>View-only guest</Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ fontSize: 12, color: 'var(--ink-400)', marginBottom: 12, textAlign: 'center' }}>
+                        Guided demo — requires an access code
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+                        <span className="input-wrap" style={{ maxWidth: 220 }}>
+                          <span className="input-icon"><KeyRound size={15} strokeWidth={1.8} /></span>
+                          <input
+                            className="input has-icon"
+                            placeholder="Demo access code"
+                            value={demoCode}
+                            onChange={(e) => setDemoCode(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault()
+                                unlockDemo(demoCode) ? setDemoOk(true) : toast('That access code is not valid', 'error')
+                              }
+                            }}
+                          />
+                        </span>
+                        <Button
+                          variant="secondary" size="sm"
+                          onClick={() => (unlockDemo(demoCode) ? setDemoOk(true) : toast('That access code is not valid', 'error'))}
+                        >
+                          Unlock
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {!isDemoMode && mode === 'login' && (
+                <div style={{ marginTop: 22, borderTop: '1px solid rgba(14,21,38,0.07)', paddingTop: 16, textAlign: 'center' }}>
+                  {demoGateOpen ? (
+                    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+                      <span className="input-wrap" style={{ maxWidth: 220 }}>
+                        <span className="input-icon"><KeyRound size={15} strokeWidth={1.8} /></span>
+                        <input
+                          className="input has-icon"
+                          placeholder="Demo access code"
+                          autoFocus
+                          value={demoCode}
+                          onChange={(e) => setDemoCode(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault()
+                              if (unlockDemo(demoCode)) window.location.reload()
+                              else toast('That access code is not valid', 'error')
+                            }
+                          }}
+                        />
+                      </span>
+                      <Button
+                        variant="secondary" size="sm"
+                        onClick={() => {
+                          if (unlockDemo(demoCode)) window.location.reload()
+                          else toast('That access code is not valid', 'error')
+                        }}
+                      >
+                        Unlock
+                      </Button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setDemoGateOpen(true)}
+                      style={{
+                        border: 'none', background: 'none', cursor: 'pointer',
+                        fontSize: 12, color: 'var(--ink-400)', fontWeight: 550,
+                      }}
+                    >
+                      Partner walkthrough? Enter demo access code
+                    </button>
+                  )}
                 </div>
               )}
 

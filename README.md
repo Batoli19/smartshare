@@ -41,6 +41,12 @@ One-click demo accounts on the login page:
 All demo passwords: `demo1234`. Reset to the seeded state any time from **Administration → Reset
 demo workspace**.
 
+**The demo sandbox is code-gated.** The persona buttons stay hidden until the demo access code
+is entered (default `PITCH-2026`, override with `VITE_DEMO_ACCESS_CODE`). On a live (Supabase)
+build the sandbox is invisible entirely — a discreet "Partner walkthrough" link on the sign-in
+page unlocks it with the same code, and "Exit demo workspace" in the account menu leaves it.
+Real accounts and real data are never reachable through the sandbox.
+
 Try the seeded external share link: `/share/thebe-spa-4f8a2c`.
 
 ## Production mode (Supabase)
